@@ -8,11 +8,12 @@ import { Pagination } from '../../components/common/Pagination'
 import { BookingTable } from '../../components/appointments/BookingTable'
 import { CancelBookingModal } from '../../components/appointments/CancelBookingModal'
 import { AdmitScanModal } from '../../components/appointments/AdmitScanModal'
+import { CheckoutConfirmModal } from '../../components/appointments/CheckoutConfirmModal'
 import { NewWalkInModal } from '../../components/appointments/NewWalkInModal'
 import { useTenantBookings } from '../../hooks/useTenantBookings'
 import { useBranches } from '../../hooks/useBranches'
 import { useToast } from '../../hooks/useToast'
-import { admitBooking, completeBooking, markBookingNoShow } from '../../services/bookingService'
+import { admitBooking, markBookingNoShow } from '../../services/bookingService'
 import { BookingStatus } from '../../types/BookingStatus'
 import type { ITenantBooking, ITenantBookingFilters } from '../../interfaces/ITenantBooking'
 
@@ -32,6 +33,7 @@ export function AppointmentsPage() {
   const [isScanOpen, setIsScanOpen] = useState(false)
   const [isWalkInOpen, setIsWalkInOpen] = useState(false)
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null)
+  const [checkoutBookingId, setCheckoutBookingId] = useState<string | null>(null)
 
   const { branches } = useBranches()
   const { bookings, total, isLoading, error, refetch } = useTenantBookings(filters, { pageNumber, pageSize: PAGE_SIZE })
@@ -81,8 +83,12 @@ export function AppointmentsPage() {
     }
   }
 
-  const handleComplete = (booking: ITenantBooking) =>
-    runAction(booking, () => completeBooking(booking.bookingId), `${booking.bookingReference} marked as completed.`)
+  const handleComplete = (booking: ITenantBooking) => setCheckoutBookingId(booking.bookingId)
+
+  const handleCheckoutCompleted = () => {
+    setCheckoutBookingId(null)
+    refetch()
+  }
 
   const handleNoShow = (booking: ITenantBooking) =>
     runAction(booking, () => markBookingNoShow(booking.bookingId), `${booking.bookingReference} marked as no-show.`)
@@ -194,6 +200,7 @@ export function AppointmentsPage() {
 
       <CancelBookingModal booking={cancelTarget} onClose={() => setCancelTarget(null)} onCancelled={refetch} />
       <AdmitScanModal isOpen={isScanOpen} onClose={() => setIsScanOpen(false)} onAdmitted={refetch} />
+      <CheckoutConfirmModal bookingId={checkoutBookingId} onClose={() => setCheckoutBookingId(null)} onCompleted={handleCheckoutCompleted} />
       <NewWalkInModal isOpen={isWalkInOpen} onClose={() => setIsWalkInOpen(false)} onScheduled={refetch} />
     </div>
   )
