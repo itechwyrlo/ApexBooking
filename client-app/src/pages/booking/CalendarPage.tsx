@@ -9,10 +9,11 @@ import { BookingDayList } from '../../components/calendar/BookingDayList'
 import { BookingDetailPanel } from '../../components/calendar/BookingDetailPanel'
 import { CalendarLegend } from '../../components/calendar/CalendarLegend'
 import { CancelBookingModal } from '../../components/appointments/CancelBookingModal'
+import { CheckoutConfirmModal } from '../../components/appointments/CheckoutConfirmModal'
 import { useTenantBookings } from '../../hooks/useTenantBookings'
 import { useBranches } from '../../hooks/useBranches'
 import { useToast } from '../../hooks/useToast'
-import { admitBooking, completeBooking, markBookingNoShow } from '../../services/bookingService'
+import { admitBooking, markBookingNoShow } from '../../services/bookingService'
 import { BookingStatus } from '../../types/BookingStatus'
 import { getMonthGridRange } from '../../utils/calendarGrid'
 import { formatDisplayDate } from '../../utils/formatDateTime'
@@ -42,6 +43,7 @@ export function CalendarPage() {
   const [isLegendOpen, setIsLegendOpen] = useState(false)
   const [cancelTarget, setCancelTarget] = useState<ITenantBooking | null>(null)
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null)
+  const [checkoutBookingId, setCheckoutBookingId] = useState<string | null>(null)
 
   const { branches } = useBranches()
   const { fromDate, toDate } = getMonthGridRange(year, month)
@@ -116,8 +118,12 @@ export function CalendarPage() {
   const handleAdmit = (booking: ITenantBooking) =>
     runAction(booking, async () => void (await admitBooking(booking.bookingId)), `${booking.bookingReference} admitted.`)
 
-  const handleComplete = (booking: ITenantBooking) =>
-    runAction(booking, () => completeBooking(booking.bookingId), `${booking.bookingReference} marked as completed.`)
+  const handleComplete = (booking: ITenantBooking) => setCheckoutBookingId(booking.bookingId)
+
+  const handleCheckoutCompleted = () => {
+    setCheckoutBookingId(null)
+    refetch()
+  }
 
   const handleNoShow = (booking: ITenantBooking) =>
     runAction(booking, () => markBookingNoShow(booking.bookingId), `${booking.bookingReference} marked as no-show.`)
@@ -235,6 +241,7 @@ export function CalendarPage() {
       </SidePanel>
 
       <CancelBookingModal booking={cancelTarget} onClose={() => setCancelTarget(null)} onCancelled={refetch} />
+      <CheckoutConfirmModal bookingId={checkoutBookingId} onClose={() => setCheckoutBookingId(null)} onCompleted={handleCheckoutCompleted} />
     </div>
   )
 }
