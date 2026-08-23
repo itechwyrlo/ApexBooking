@@ -56,6 +56,8 @@ export async function getBookingStatus(ticketToken: string): Promise<IPublicBook
 export interface IPublicTheme {
   themePaletteId: string
   isDarkMode: boolean
+  businessName: string | null
+  logoUrl: string | null
 }
 
 // Deliberately separate from the branches/services/staff step calls — this exists only to

@@ -398,6 +398,47 @@ namespace ApexBooking.WebApi.Controllers
             return NoContent();
         }
 
+        private static readonly string[] AllowedLogoContentTypes = { "image/jpeg", "image/png", "image/webp" };
+        private const long MaxLogoSizeBytes = 5 * 1024 * 1024;
+
+        [HttpPost("profile/logo")]
+        [Authorize(Policy = "ManagementOnly")]
+        [ProducesResponseType(typeof(object), StatusCodes.Status200OK)] // { logoUrl: string }
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> UploadBusinessLogo([FromForm] IFormFile logo, CancellationToken ct)
+        {
+            if (logo is null || logo.Length == 0)
+                return Problem(title: "Validation Error", detail: "A logo file is required.", statusCode: StatusCodes.Status400BadRequest);
+
+            if (logo.Length > MaxLogoSizeBytes)
+                return Problem(title: "Validation Error", detail: "Logo must be 5MB or smaller.", statusCode: StatusCodes.Status400BadRequest);
+
+            if (Array.IndexOf(AllowedLogoContentTypes, logo.ContentType) < 0)
+                return Problem(title: "Validation Error", detail: "Logo must be a JPEG, PNG, or WebP image.", statusCode: StatusCodes.Status400BadRequest);
+
+            var extension = logo.ContentType switch
+            {
+                "image/jpeg" => ".jpg",
+                "image/png" => ".png",
+                "image/webp" => ".webp",
+                _ => ".jpg",
+            };
+
+            await using var stream = logo.OpenReadStream();
+            var logoUrl = await _mediator.Send(new UpdateBusinessLogoCommand(stream, logo.ContentType, extension), ct);
+
+            return Ok(new { logoUrl });
+        }
+
+        [HttpDelete("profile/logo")]
+        [Authorize(Policy = "ManagementOnly")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        public async Task<IActionResult> RemoveBusinessLogo(CancellationToken ct)
+        {
+            await _mediator.Send(new RemoveBusinessLogoCommand(), ct);
+            return NoContent();
+        }
+
         // Staff included — read-only branding data (theme palette, dark-mode flag, plan) used by
         // DashboardLayout to theme the shell for every role, not just management. Update stays
         // management-only.

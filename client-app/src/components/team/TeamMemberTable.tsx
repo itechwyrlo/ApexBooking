@@ -56,8 +56,23 @@ export function TeamMemberTable({ members, isLoading, onEdit, onRemove }: ITeamM
             return (
               <tr key={member.id} className={isDeactivated ? 'opacity-50' : ''}>
                 <td data-label="Team Member">
-                  <div className="fw-semibold">{member.fullName}</div>
-                  <div className="text-muted small">{member.email}</div>
+                  <div className="d-flex align-items-center gap-2">
+                    <span
+                      className="d-inline-flex align-items-center justify-content-center rounded-circle overflow-hidden bg-primary-subtle text-primary fw-semibold flex-shrink-0"
+                      style={{ width: 36, height: 36, fontSize: '0.85rem' }}
+                      aria-hidden="true"
+                    >
+                      {member.photoUrl ? (
+                        <img src={member.photoUrl} alt="" width={36} height={36} style={{ objectFit: 'cover' }} />
+                      ) : (
+                        member.fullName.charAt(0).toUpperCase()
+                      )}
+                    </span>
+                    <div>
+                      <div className="fw-semibold">{member.fullName}</div>
+                      <div className="text-muted small">{member.email}</div>
+                    </div>
+                  </div>
                 </td>
                 <td data-label="Role">
                   <TeamRoleBadge role={member.role} />

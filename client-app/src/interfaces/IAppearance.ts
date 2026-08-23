@@ -5,6 +5,8 @@ export interface IAppearance {
   themePaletteId: string
   publicPageDarkMode: boolean
   plan: SubscriptionPlanType
+  businessName: string
+  logoUrl: string | null
 }
 
 export interface IAppearanceValues {

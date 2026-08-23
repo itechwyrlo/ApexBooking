@@ -42,6 +42,8 @@ interface IWizardState {
 
   isInitializing: boolean
   pageError: string | null
+  businessName: string | null
+  logoUrl: string | null
 
   branches: IPublicBranch[]
   branch: IPublicBranch | null
@@ -77,6 +79,8 @@ const INITIAL_STATE: IWizardState = {
   editReturnTarget: null,
   isInitializing: true,
   pageError: null,
+  businessName: null,
+  logoUrl: null,
   branches: [],
   branch: null,
   branchStepSkipped: false,
@@ -176,6 +180,7 @@ export function usePublicBookingWizard(slug: string) {
         if (!isMounted) return
         document.documentElement.setAttribute('data-palette', theme.themePaletteId)
         localStorage.setItem(paletteStorageKey, theme.themePaletteId)
+        setState((prev) => ({ ...prev, businessName: theme.businessName, logoUrl: theme.logoUrl }))
       })
       .catch(() => {
         // Silent — the default :root values (or the cached palette above) already render a sane page.
