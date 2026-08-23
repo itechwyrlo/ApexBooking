@@ -49,6 +49,14 @@ namespace ApexBooking.Core.Domain.Entities
             ContactPhoneNumber = contactPhoneNumber?.Trim();
         }
 
+        // Separate from UpdateDetails so the upload flow (BusinessLogo command handlers) can
+        // change just the logo without needing the business name/description/phone on hand —
+        // mirrors ApplicationUser.UpdatePhoto's split from ApplicationUser.UpdateProfile.
+        public void SetLogo(string? logoUrl)
+        {
+            Logo = logoUrl;
+        }
+
         // tenantCanUseDarkMode is passed in by the caller (driven by Tenant.Plan) rather than
         // resolved here — this value object has no way to see the aggregate root's other state,
         // and the caller already has it on hand from the same load.

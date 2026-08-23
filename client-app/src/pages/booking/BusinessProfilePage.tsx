@@ -5,11 +5,12 @@ import { Card } from '../../components/common/Card'
 import { Button } from '../../components/common/Button'
 import { FormGroup } from '../../components/common/FormGroup'
 import { Skeleton } from '../../components/common/Skeleton'
+import { ImageUploadField } from '../../components/common/ImageUploadField'
 import { useBusinessProfile } from '../../hooks/useBusinessProfile'
 import { useBranches } from '../../hooks/useBranches'
 import { useToast } from '../../hooks/useToast'
 import { useAuth } from '../../hooks/useAuth'
-import { updateBusinessProfile } from '../../services/businessProfileService'
+import { updateBusinessProfile, uploadBusinessLogo, removeBusinessLogo } from '../../services/businessProfileService'
 import { buildDashboardPath } from '../../config/dashboardRoutes'
 import { isRequired } from '../../utils/validators'
 import type { IBusinessProfileValues } from '../../interfaces/IBusinessProfile'
@@ -49,6 +50,7 @@ export function BusinessProfilePage() {
   const [errors, setErrors] = useState<IFormErrors>({})
   const [touched, setTouched] = useState<IFormTouched>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false)
 
   useEffect(() => {
     if (profile) {
@@ -82,7 +84,7 @@ export function BusinessProfilePage() {
 
     setIsSubmitting(true)
     try {
-      await updateBusinessProfile(values)
+      await updateBusinessProfile(values, profile?.logoUrl ?? null)
       showToast('success', 'Business profile updated.')
       refetch()
     } catch (error) {
@@ -90,6 +92,32 @@ export function BusinessProfilePage() {
       showToast('error', detail ?? 'Failed to update business profile. Please try again.')
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  const handleLogoUpload = async (file: File) => {
+    setIsUploadingLogo(true)
+    try {
+      await uploadBusinessLogo(file)
+      showToast('success', 'Logo updated.')
+      refetch()
+    } catch {
+      showToast('error', 'Failed to upload logo. Please try again.')
+    } finally {
+      setIsUploadingLogo(false)
+    }
+  }
+
+  const handleLogoRemove = async () => {
+    setIsUploadingLogo(true)
+    try {
+      await removeBusinessLogo()
+      showToast('success', 'Logo removed.')
+      refetch()
+    } catch {
+      showToast('error', 'Failed to remove logo. Please try again.')
+    } finally {
+      setIsUploadingLogo(false)
     }
   }
 
@@ -106,65 +134,80 @@ export function BusinessProfilePage() {
             <Skeleton height="6rem" />
           </div>
         ) : (
-          <form noValidate onSubmit={handleSubmit}>
-            <FormGroup
-              label="Business Name"
-              htmlFor="businessName"
-              required
-              error={touched.businessName ? errors.businessName : undefined}
-            >
-              <input
-                type="text"
-                id="businessName"
-                name="businessName"
-                className={`form-control ${touched.businessName && errors.businessName ? 'is-invalid' : ''}`}
-                value={values.businessName}
-                onChange={(e) => handleFieldChange('businessName', e.target.value)}
-                onBlur={() => handleBlur('businessName')}
-                aria-invalid={touched.businessName && !!errors.businessName}
+          <>
+            <div className="mb-4">
+              <ImageUploadField
+                label="Business Logo"
+                imageUrl={profile?.logoUrl ?? null}
+                fallback={<span className="text-muted small">Logo</span>}
+                shape="square"
+                isUploading={isUploadingLogo}
+                onUpload={handleLogoUpload}
+                onRemove={handleLogoRemove}
+                helpText="Shown in your dashboard sidebar and your public booking page. JPEG, PNG, or WebP, max 5MB."
               />
-            </FormGroup>
-
-            <FormGroup label="Description" htmlFor="description" error={touched.description ? errors.description : undefined}>
-              <textarea
-                id="description"
-                name="description"
-                rows={4}
-                className={`form-control ${touched.description && errors.description ? 'is-invalid' : ''}`}
-                value={values.description}
-                onChange={(e) => handleFieldChange('description', e.target.value)}
-                onBlur={() => handleBlur('description')}
-                aria-invalid={touched.description && !!errors.description}
-              />
-            </FormGroup>
-
-            <FormGroup label="Contact Phone Number" htmlFor="contactPhoneNumber">
-              <input
-                type="tel"
-                id="contactPhoneNumber"
-                name="contactPhoneNumber"
-                className="form-control"
-                value={values.contactPhoneNumber}
-                onChange={(e) => handleFieldChange('contactPhoneNumber', e.target.value)}
-              />
-              <div className="form-text">
-                Shown to customers on the refund-status page — a business number, not a personal one.
-              </div>
-            </FormGroup>
-
-            {profile && (
-              <FormGroup label="Business Type" htmlFor="businessType">
-                <input type="text" id="businessType" className="form-control" value={profile.businessType} disabled />
-                <div className="form-text">Business type is set when your workspace is created and can't be changed here.</div>
-              </FormGroup>
-            )}
-
-            <div className="d-flex justify-content-end mt-4">
-              <Button type="submit" isLoading={isSubmitting}>
-                {isSubmitting ? 'Saving...' : 'Save Changes'}
-              </Button>
             </div>
-          </form>
+
+            <form noValidate onSubmit={handleSubmit}>
+              <FormGroup
+                label="Business Name"
+                htmlFor="businessName"
+                required
+                error={touched.businessName ? errors.businessName : undefined}
+              >
+                <input
+                  type="text"
+                  id="businessName"
+                  name="businessName"
+                  className={`form-control ${touched.businessName && errors.businessName ? 'is-invalid' : ''}`}
+                  value={values.businessName}
+                  onChange={(e) => handleFieldChange('businessName', e.target.value)}
+                  onBlur={() => handleBlur('businessName')}
+                  aria-invalid={touched.businessName && !!errors.businessName}
+                />
+              </FormGroup>
+
+              <FormGroup label="Description" htmlFor="description" error={touched.description ? errors.description : undefined}>
+                <textarea
+                  id="description"
+                  name="description"
+                  rows={4}
+                  className={`form-control ${touched.description && errors.description ? 'is-invalid' : ''}`}
+                  value={values.description}
+                  onChange={(e) => handleFieldChange('description', e.target.value)}
+                  onBlur={() => handleBlur('description')}
+                  aria-invalid={touched.description && !!errors.description}
+                />
+              </FormGroup>
+
+              <FormGroup label="Contact Phone Number" htmlFor="contactPhoneNumber">
+                <input
+                  type="tel"
+                  id="contactPhoneNumber"
+                  name="contactPhoneNumber"
+                  className="form-control"
+                  value={values.contactPhoneNumber}
+                  onChange={(e) => handleFieldChange('contactPhoneNumber', e.target.value)}
+                />
+                <div className="form-text">
+                  Shown to customers on the refund-status page — a business number, not a personal one.
+                </div>
+              </FormGroup>
+
+              {profile && (
+                <FormGroup label="Business Type" htmlFor="businessType">
+                  <input type="text" id="businessType" className="form-control" value={profile.businessType} disabled />
+                  <div className="form-text">Business type is set when your workspace is created and can't be changed here.</div>
+                </FormGroup>
+              )}
+
+              <div className="d-flex justify-content-end mt-4">
+                <Button type="submit" isLoading={isSubmitting}>
+                  {isSubmitting ? 'Saving...' : 'Save Changes'}
+                </Button>
+              </div>
+            </form>
+          </>
         )}
       </Card>
 

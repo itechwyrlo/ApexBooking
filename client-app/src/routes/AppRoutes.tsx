@@ -17,6 +17,7 @@ import { RefundRequestsPage } from '../pages/booking/RefundRequestsPage'
 import { ServicesPage } from '../pages/booking/ServicesPage'
 import { ClientsPage } from '../pages/booking/ClientsPage'
 import { BusinessProfilePage } from '../pages/booking/BusinessProfilePage'
+import { MyProfilePage } from '../pages/booking/MyProfilePage'
 import { BranchesPage } from '../pages/booking/BranchesPage'
 import { BookingSettingsPage } from '../pages/booking/settings/BookingSettingsPage'
 import { PaymentSettingsPage } from '../pages/booking/settings/PaymentSettingsPage'
@@ -74,6 +75,7 @@ export function AppRoutes() {
         <Route index element={<DashboardPage />} />
         <Route path="appointments" element={<AppointmentsPage />} />
         <Route path="calendar" element={<CalendarPage />} />
+        <Route path="profile" element={<MyProfilePage />} />
         <Route
           path="clients"
           element={

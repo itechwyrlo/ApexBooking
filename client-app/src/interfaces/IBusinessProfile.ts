@@ -4,6 +4,7 @@ import type { BusinessType } from '../types/BusinessType'
 export interface IBusinessProfile {
   businessName: string
   description: string | null
+  logoUrl: string | null
   businessType: BusinessType
   contactPhoneNumber: string | null
 }

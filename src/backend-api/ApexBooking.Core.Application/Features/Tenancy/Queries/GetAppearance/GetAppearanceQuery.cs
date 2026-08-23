@@ -9,7 +9,9 @@ namespace ApexBooking.Core.Application.Features.Tenancy.Queries.GetAppearance
     public record AppearanceDto(
         string ThemePaletteId,
         bool PublicPageDarkMode,
-        SubscriptionPlanType Plan
+        SubscriptionPlanType Plan,
+        string BusinessName,
+        string? LogoUrl
     );
 
     public record GetAppearanceQuery() : IQuery<AppearanceDto>;

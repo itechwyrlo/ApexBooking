@@ -8,7 +8,7 @@ namespace ApexBooking.Core.Application.Features.PublicBookings.Queries.GetPublic
 {
     public class GetPublicThemeHandler : IQueryHandler<GetPublicThemeQuery, PublicThemeDto>
     {
-        private static readonly PublicThemeDto DefaultTheme = new("indigo", false);
+        private static readonly PublicThemeDto DefaultTheme = new("indigo", false, null, null);
 
         private readonly IUnitOfWork _unitOfWork;
         private readonly ITenantEntity _tenantEntity;
@@ -34,7 +34,12 @@ namespace ApexBooking.Core.Application.Features.PublicBookings.Queries.GetPublic
             if (tenant is null || tenant.BusinessProfile is null)
                 return DefaultTheme;
 
-            return new PublicThemeDto(tenant.BusinessProfile.ThemePaletteId, tenant.BusinessProfile.PublicPageDarkMode);
+            return new PublicThemeDto(
+                tenant.BusinessProfile.ThemePaletteId,
+                tenant.BusinessProfile.PublicPageDarkMode,
+                tenant.BusinessProfile.BusinessName,
+                tenant.BusinessProfile.Logo
+            );
         }
     }
 }

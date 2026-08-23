@@ -20,7 +20,14 @@ export function PublicBookingPage() {
 
   if (wizard.isInitializing) {
     return (
-      <PublicBookingLayout currentIndex={0} total={1} stepLabels={[]} showProgress={false}>
+      <PublicBookingLayout
+        currentIndex={0}
+        total={1}
+        stepLabels={[]}
+        showProgress={false}
+        businessName={wizard.businessName ?? undefined}
+        logoUrl={wizard.logoUrl}
+      >
         <p className="pb-muted">Loading...</p>
       </PublicBookingLayout>
     )
@@ -28,7 +35,14 @@ export function PublicBookingPage() {
 
   if (wizard.pageError) {
     return (
-      <PublicBookingLayout currentIndex={0} total={1} stepLabels={[]} showProgress={false}>
+      <PublicBookingLayout
+        currentIndex={0}
+        total={1}
+        stepLabels={[]}
+        showProgress={false}
+        businessName={wizard.businessName ?? undefined}
+        logoUrl={wizard.logoUrl}
+      >
         <h1 className="pb-display fs-3 mb-2">This booking page isn't available</h1>
         <p className="pb-muted">{wizard.pageError}</p>
       </PublicBookingLayout>
@@ -59,6 +73,8 @@ export function PublicBookingPage() {
       contentMaxWidth={contentMaxWidth}
       onStepClick={handleStepClick}
       sidePanel={sidePanel}
+      businessName={wizard.businessName ?? undefined}
+      logoUrl={wizard.logoUrl}
     >
       {wizard.step === 'branch' && (
         <BranchStep

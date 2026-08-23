@@ -34,7 +34,7 @@ namespace ApexBooking.Core.Application.Features.Account.Commands.UpdateMyProfile
             var existingProfile = await _applicationUserService.GetProfileAsync(userId, cancellationToken);
             var oldPhotoUrl = existingProfile?.PhotoUrl;
 
-            var fileName = $"{userId}/{Guid.NewGuid()}{command.FileExtension}";
+            var fileName = $"profile-photos/{userId}/{Guid.NewGuid()}{command.FileExtension}";
             var newPhotoUrl = await _fileStorage.SaveAsync(command.Content, fileName, command.ContentType, cancellationToken);
 
             await _applicationUserService.UpdatePhotoAsync(userId, newPhotoUrl, cancellationToken);

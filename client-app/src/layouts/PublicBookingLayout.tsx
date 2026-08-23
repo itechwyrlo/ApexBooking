@@ -3,6 +3,7 @@ import { BookingProgressSteps } from '../components/publicBooking/BookingProgres
 
 interface IPublicBookingLayoutProps {
   businessName?: string
+  logoUrl?: string | null
   /** Reserved for a future tenant-uploaded banner image; falls back to the flat header background when absent. */
   bannerImageUrl?: string | null
   currentIndex: number
@@ -18,6 +19,7 @@ interface IPublicBookingLayoutProps {
 
 export function PublicBookingLayout({
   businessName,
+  logoUrl,
   bannerImageUrl,
   currentIndex,
   total,
@@ -36,7 +38,15 @@ export function PublicBookingLayout({
       >
         <div className="mx-auto" style={{ maxWidth: contentMaxWidth }}>
           <div className="d-flex align-items-center gap-2 mb-3">
-            <img src="/favicon.svg" alt="" width={24} height={24} className="rounded-1 pb-brand-dot" aria-hidden="true" />
+            <img
+              src={logoUrl ?? '/favicon.svg'}
+              alt=""
+              width={24}
+              height={24}
+              className="rounded-1 pb-brand-dot"
+              style={logoUrl ? { objectFit: 'cover' } : undefined}
+              aria-hidden="true"
+            />
             <span className="fw-semibold small pb-brand">{businessName ?? 'Book an appointment'}</span>
           </div>
           {showProgress && (

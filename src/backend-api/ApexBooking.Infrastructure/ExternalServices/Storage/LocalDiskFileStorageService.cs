@@ -13,7 +13,7 @@ namespace ApexBooking.Infrastructure.ExternalServices.Storage
     /// </summary>
     public class LocalDiskFileStorageService : IFileStorageService
     {
-        private const string RelativeRoot = "uploads/profile-photos";
+        private const string RelativeRoot = "uploads";
 
         private readonly IWebHostEnvironment _env;
         private readonly ApplicationUrlsSettings _urls;

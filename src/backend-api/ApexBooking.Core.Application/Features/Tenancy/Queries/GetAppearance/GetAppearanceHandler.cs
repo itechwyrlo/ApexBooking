@@ -34,7 +34,9 @@ namespace ApexBooking.Core.Application.Features.Tenancy.Queries.GetAppearance
             return new AppearanceDto(
                 tenant.BusinessProfile.ThemePaletteId,
                 tenant.BusinessProfile.PublicPageDarkMode,
-                tenant.Plan
+                tenant.Plan,
+                tenant.BusinessProfile.BusinessName,
+                tenant.BusinessProfile.Logo
             );
         }
     }

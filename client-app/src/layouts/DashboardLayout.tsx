@@ -3,6 +3,7 @@ import { AppShell } from '../components/layout/AppShell'
 import { Topbar } from '../components/layout/Topbar'
 import { ModuleSwitcher } from '../components/layout/ModuleSwitcher'
 import { useAppearance } from '../hooks/useAppearance'
+import { useMyProfile } from '../hooks/useMyProfile'
 import { useAuth } from '../hooks/useAuth'
 import { usePermissions } from '../hooks/usePermissions'
 import { useRefundReviewReminder } from '../hooks/useRefundReviewReminder'
@@ -19,6 +20,7 @@ const DASHBOARD_PALETTE_STORAGE_KEY = 'apexbooking.dashboard.paletteId'
 export function DashboardLayout() {
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem(DASHBOARD_DARK_MODE_STORAGE_KEY) === 'true')
   const { appearance } = useAppearance()
+  const { profile: myProfile } = useMyProfile()
   const { user } = useAuth()
   const { hasAccess } = usePermissions()
   const canReviewRefunds = user !== null && (user.roles.includes(Role.Owner) || user.roles.includes(Role.Admin))
@@ -77,7 +79,9 @@ export function DashboardLayout() {
   return (
     <AppShell
       collapseStorageKey="apexbooking.sidebar.collapsed"
-      renderBrand={(isCollapsed) => <ModuleSwitcher isCollapsed={isCollapsed} />}
+      renderBrand={(isCollapsed) => (
+        <ModuleSwitcher isCollapsed={isCollapsed} businessName={appearance?.businessName} logoUrl={appearance?.logoUrl} />
+      )}
       navSections={navSections}
       bottomNavPrimarySectionKey="scheduling"
       renderTopbar={({ onMenuClick, isSidebarCollapsed, onToggleSidebar }) => (
@@ -92,6 +96,8 @@ export function DashboardLayout() {
           publicBookingHref={buildPublicBookingPath(slug)}
           accountMenuSubtitle={roleLabel}
           settingsHref={buildDashboardPath(slug, 'settings')}
+          myProfileHref={buildDashboardPath(slug, 'profile')}
+          photoUrl={myProfile?.photoUrl ?? null}
         />
       )}
       topContent={canReviewRefunds && <RefundReviewReminderBanner count={dueSoonCount} />}

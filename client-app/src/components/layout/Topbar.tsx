@@ -23,6 +23,10 @@ interface ITopbarProps {
   accountMenuSubtitle?: string | null
   /** Tenant-only: Settings link in the account menu. */
   settingsHref?: string
+  /** Self-service "My Profile" link in the account menu — shown for every authenticated role that has one. */
+  myProfileHref?: string
+  /** Shows the uploaded photo instead of the initial-letter circle once set. */
+  photoUrl?: string | null
 }
 
 // Shared, config-driven topbar for both the tenant dashboard shell and the Super Admin shell —
@@ -42,6 +46,8 @@ export function Topbar({
   publicBookingHref,
   accountMenuSubtitle,
   settingsHref,
+  myProfileHref,
+  photoUrl,
 }: ITopbarProps) {
   const { user, logout } = useAuth()
   const initial = user?.email?.charAt(0).toUpperCase() ?? '?'
@@ -109,11 +115,11 @@ export function Topbar({
             aria-label="Account menu"
           >
             <span
-              className="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-semibold"
+              className="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-semibold overflow-hidden"
               style={{ width: 32, height: 32, fontSize: '0.85rem' }}
               aria-hidden="true"
             >
-              {initial}
+              {photoUrl ? <img src={photoUrl} alt="" width={32} height={32} style={{ objectFit: 'cover' }} /> : initial}
             </span>
             <Icon name="chevron-down" size={14} />
           </button>
@@ -127,6 +133,14 @@ export function Topbar({
             <li>
               <hr className="dropdown-divider" />
             </li>
+            {myProfileHref && (
+              <li>
+                <Link className="dropdown-item d-flex align-items-center gap-2" to={myProfileHref}>
+                  <Icon name="user-check" size={16} />
+                  My Profile
+                </Link>
+              </li>
+            )}
             {settingsHref && (
               <>
                 <li>
