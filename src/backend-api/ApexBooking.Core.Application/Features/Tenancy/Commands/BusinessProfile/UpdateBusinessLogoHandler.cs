@@ -34,7 +34,7 @@ namespace ApexBooking.Core.Application.Features.Tenancy.Commands.BusinessProfile
 
             var oldLogoUrl = tenant.BusinessProfile.Logo;
 
-            var fileName = $"business-logos/{tenantId}/{Guid.NewGuid()}{command.FileExtension}";
+            var fileName = $"business-logos/{tenantId.Value}/{Guid.NewGuid()}{command.FileExtension}";
             var newLogoUrl = await _fileStorage.SaveAsync(command.Content, fileName, command.ContentType, cancellationToken);
 
             tenant.BusinessProfile.SetLogo(newLogoUrl);
